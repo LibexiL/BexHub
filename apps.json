@@ -25,7 +25,7 @@
       "category": "Weather",
       "tagline": "NEXRAD Level II and III radar viewer",
       "description": "Live NEXRAD radar from every site, with reflectivity, velocity and more products, loops and overlays.",
-      "accent": "#37c871",
+      "accent": "#2fd16b",
       "asset": [
         "RadarForge-Setup-*.exe"
       ],
@@ -36,18 +36,20 @@
         "/SP-",
         "/CLOSEAPPLICATIONS"
       ],
-      "icon": "https://raw.githubusercontent.com/LibexiL/ForgeHub/main/assets/apps/radarforge.png"
+      "icon": "https://raw.githubusercontent.com/LibexiL/ForgeHub/main/assets/apps/radarforge.png?v=3"
     },
     {
       "id": "quakeforge",
-      "name": "QuakeForge",
+      "name": "TremorTracker",
+      "formerly": "QuakeForge",
       "repo": "LibexiL/QuakeForge",
       "category": "Weather",
       "tagline": "Real-time earthquake tracking and alerts",
       "description": "Follows earthquakes worldwide as they happen, with magnitude-based notifications and audio cues.",
-      "accent": "#e8553e",
+      "accent": "#ff7a2b",
       "asset": [
-        "QuakeForge-Setup-*.exe"
+        "QuakeForge-Setup-*.exe",
+        "TremorTracker-Setup-*.exe"
       ],
       "installer_args": [
         "/VERYSILENT",
@@ -56,18 +58,20 @@
         "/SP-",
         "/CLOSEAPPLICATIONS"
       ],
-      "icon": "https://raw.githubusercontent.com/LibexiL/ForgeHub/main/assets/apps/quakeforge.png"
+      "icon": "https://raw.githubusercontent.com/LibexiL/ForgeHub/main/assets/apps/quakeforge.png?v=3"
     },
     {
       "id": "themeforge",
-      "name": "ThemeForge",
+      "name": "WetPaint",
+      "formerly": "ThemeForge",
       "repo": "LibexiL/ThemeForge",
       "category": "Desktop",
       "tagline": "Match your whole desktop to one palette",
       "description": "Generates a color palette from your wallpaper or by hand and applies it across your terminal, visualizer and desktop.",
-      "accent": "#4aa8ff",
+      "accent": "#ff5ea8",
       "asset": [
-        "ThemeForge-Setup.exe"
+        "ThemeForge-Setup.exe",
+        "WetPaint-Setup.exe"
       ],
       "installer_args": [
         "/VERYSILENT",
@@ -76,16 +80,17 @@
         "/SP-",
         "/CLOSEAPPLICATIONS"
       ],
-      "icon": "https://raw.githubusercontent.com/LibexiL/ForgeHub/main/assets/apps/themeforge.png"
+      "icon": "https://raw.githubusercontent.com/LibexiL/ForgeHub/main/assets/apps/themeforge.png?v=3"
     },
     {
       "id": "circuitforge",
       "name": "CircuitForge",
+      "hidden": true,
       "repo": "LibexiL/CircuitForge",
       "category": "Games",
       "tagline": "Plan Rust electricity builds before you craft them",
       "description": "Design and test Rust electrical circuits with a live power simulation, 19 premade builds, a part reference and a power calculator.",
-      "accent": "#f2c14e",
+      "accent": "#f03a2e",
       "asset": [
         "CircuitForge-Setup-*.exe"
       ],
@@ -96,7 +101,7 @@
         "/SP-",
         "/CLOSEAPPLICATIONS"
       ],
-      "icon": "https://raw.githubusercontent.com/LibexiL/ForgeHub/main/assets/apps/circuitforge.png"
+      "icon": "https://raw.githubusercontent.com/LibexiL/ForgeHub/main/assets/apps/circuitforge.png?v=2"
     }
   ]
 }

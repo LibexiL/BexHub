@@ -114,3 +114,10 @@ def test_installer_install_records_system_install(tmp_path, monkeypatch):
     inst = install(a, rel, FakeGH(), state)
     assert inst.kind == "system" and inst.tag == "v2.0.0"
     assert State().apps == {}  # the registry is the record, not installed.json
+
+
+def test_apps_installed_under_an_earlier_name_are_recognised():
+    a = app("TremorTracker", formerly=["QuakeForge"])
+    assert detect.matches(a, {"DisplayName": "TremorTracker 1.1.0"})
+    assert detect.matches(a, {"DisplayName": "QuakeForge 1.0.7"})
+    assert not detect.matches(a, {"DisplayName": "QuakeForge Tools"})

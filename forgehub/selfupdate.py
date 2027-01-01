@@ -1,8 +1,8 @@
-"""ForgeHub updating itself.
+"""BexHub updating itself.
 
-A running exe can't overwrite itself on Windows, so ForgeHub downloads the new
-build, writes a small script that waits for ForgeHub to exit, copies the new
-files over the old ones and starts ForgeHub again, then quits.
+A running exe can't overwrite itself on Windows, so BexHub downloads the new
+build, writes a small script that waits for BexHub to exit, copies the new
+files over the old ones and starts BexHub again, then quits.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from .github import GitHub, Release
 from .installer import InstallError, is_newer, pick_asset, safe_extract
 from .system import is_frozen
 
-ASSET_PATTERNS = ["ForgeHub*win*.zip", "ForgeHub*.zip"]
+ASSET_PATTERNS = ["ForgeHub*win*.zip", "ForgeHub*.zip", "BexHub*win*.zip", "BexHub*.zip"]
 
 
 def latest(gh: GitHub, include_prereleases: bool = False) -> Release | None:
@@ -41,7 +41,7 @@ def prepare(release: Release, gh: GitHub,
     """Download and unpack the update; returns the script that applies it."""
     picked = pick_asset(release.assets, ASSET_PATTERNS, "zip")
     if not picked:
-        raise InstallError(f"ForgeHub {release.tag} has no Windows zip to update from.")
+        raise InstallError(f"BexHub {release.tag} has no Windows zip to update from.")
     asset, _ = picked
     report = progress or (lambda *_: None)
     pkg = downloads_dir() / f"forgehub-{asset.name}"
@@ -81,6 +81,6 @@ def prepare(release: Release, gh: GitHub,
 
 
 def apply(script: Path) -> None:
-    """Start the update script. The caller must quit ForgeHub right after."""
+    """Start the update script. The caller must quit BexHub right after."""
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
     subprocess.Popen(["cmd", "/c", str(script)], creationflags=flags, close_fds=True)

@@ -77,7 +77,7 @@ def asset_kind(name: str) -> str | None:
 
 
 def pick_asset(assets: list[Asset], patterns: list[str] | None = None, kind: str = "auto") -> tuple[Asset, str] | None:
-    """Choose the asset ForgeHub should install, and how to install it."""
+    """Choose the asset BexHub should install, and how to install it."""
     def forced(a: Asset) -> str | None:
         k = asset_kind(a.name)
         if kind != "auto" and k is not None:
@@ -278,7 +278,7 @@ def _rmtree(path: Path) -> None:
 # Inno Setup flags (the most common installer for small Windows apps); NSIS installers need
 # "installer_args": ["/S", "/D={dir}"] in apps.json.
 # The installer picks the folder itself (its previous one when updating). Add "/DIR={dir}" in
-# apps.json to install into ForgeHub's own folder instead.
+# apps.json to install into BexHub's own folder instead.
 INNO_ARGS = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-", "/CLOSEAPPLICATIONS"]
 MSI_ARGS = ["/passive", "/norestart"]
 
@@ -353,7 +353,7 @@ def install(app: AppEntry, release: Release, gh: GitHub, state: State,
             report("Done", 1, 1)
             return found
         if not target.exists() or not resolve_exe(app, target):
-            raise InstallError(f"The {app.name} installer finished, but ForgeHub couldn't find {app.name} in "
+            raise InstallError(f"The {app.name} installer finished, but BexHub couldn't find {app.name} in "
                                "Apps & features afterwards. If it's installed, set \"registry\" for it in apps.json.")
         package = ""
 
@@ -428,7 +428,7 @@ def uninstall(app: AppEntry, state: State, inst: Installed | None = None) -> Non
 
 
 def adopt(app: AppEntry, exe: Path, tag: str, state: State) -> Installed:
-    """Record a copy the user already has (a portable build ForgeHub didn't install)."""
+    """Record a copy the user already has (a portable build BexHub didn't install)."""
     inst = Installed(tag=tag, path=str(exe.parent), exe=str(exe), kind="external", asset="", installed_at=time.time())
     state.put(app.id, inst)
     return inst

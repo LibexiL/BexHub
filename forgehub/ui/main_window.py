@@ -78,7 +78,7 @@ class MainWindow(QMainWindow):
         self._quitting = False
         self._told_about_tray = False
 
-        self.setWindowTitle("ForgeHub")
+        self.setWindowTitle("BexHub")
         self.setWindowIcon(theme.hub_icon())
         self.resize(1180, 760)
         self.setMinimumSize(760, 520)
@@ -151,7 +151,7 @@ class MainWindow(QMainWindow):
         logo = QLabel()
         logo.setPixmap(theme.hub_logo(30, self.devicePixelRatioF() or 1.0))
         h.addWidget(logo)
-        title = QLabel("ForgeHub")
+        title = QLabel("BexHub")
         title.setObjectName("title")
         h.addWidget(title)
         h.addSpacing(18)
@@ -235,9 +235,9 @@ class MainWindow(QMainWindow):
         if not QSystemTrayIcon.isSystemTrayAvailable():
             return None
         tray = QSystemTrayIcon(theme.hub_icon(), self)
-        tray.setToolTip("ForgeHub")
+        tray.setToolTip("BexHub")
         menu = QMenu()
-        menu.addAction("Open ForgeHub", self.bring_to_front)
+        menu.addAction("Open BexHub", self.bring_to_front)
         self.tray_updates = menu.addAction("Update all", self.hub.update_all)
         menu.addAction("Check for updates", self.hub.check)
         menu.addSeparator()
@@ -281,7 +281,7 @@ class MainWindow(QMainWindow):
         if self.tray:
             self.tray_updates.setVisible(updates > 0)
             self.tray_updates.setText(f"Update all ({updates})")
-            self.tray.setToolTip(f"ForgeHub — {updates} update{'s' if updates != 1 else ''} available" if updates else "ForgeHub")
+            self.tray.setToolTip(f"BexHub — {updates} update{'s' if updates != 1 else ''} available" if updates else "BexHub")
 
     def set_filter(self, key: str) -> None:
         self.filter = key
@@ -354,7 +354,7 @@ class MainWindow(QMainWindow):
     def on_hub_update(self, rel) -> None:
         self.banner_wrap.setVisible(rel is not None)
         if rel is not None:
-            self.banner_text.setText(f"<b>ForgeHub {rel.tag}</b> is available. You're on v{__version__}.")
+            self.banner_text.setText(f"<b>BexHub {rel.tag}</b> is available. You're on v{__version__}.")
             self.banner_btn.setVisible(is_frozen())
 
     # -- actions ------------------------------------------------------------
@@ -410,7 +410,7 @@ class MainWindow(QMainWindow):
                 try:
                     set_start_with_windows(s.start_with_windows)
                 except OSError as e:
-                    QMessageBox.warning(self, "ForgeHub", f"Couldn't change the startup setting: {e}")
+                    QMessageBox.warning(self, "BexHub", f"Couldn't change the startup setting: {e}")
             self.hub.apply_interval()
             if s.github_token != old_token:
                 self.hub.set_token(s.github_token)
@@ -434,10 +434,10 @@ class MainWindow(QMainWindow):
             self.hide()
             if not self._told_about_tray:
                 self._told_about_tray = True
-                self.show_notification("ForgeHub is still running", "It keeps checking for updates from the tray.")
+                self.show_notification("BexHub is still running", "It keeps checking for updates from the tray.")
             return
         if not self._quitting and self.hub.jobs:
-            if QMessageBox.question(self, "ForgeHub", "An install is still running. Quit anyway?") != QMessageBox.Yes:
+            if QMessageBox.question(self, "BexHub", "An install is still running. Quit anyway?") != QMessageBox.Yes:
                 e.ignore()
                 return
         self._quitting = True

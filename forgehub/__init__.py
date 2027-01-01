@@ -1,6 +1,6 @@
-"""ForgeHub - one place to install, update and launch the Forge apps."""
+"""BexHub - one place to install, update and launch Bex's apps."""
 
-__version__ = "0.2.1"
+__version__ = "0.3.0"
 
 APP_NAME = "ForgeHub"
 APP_ID = "forgehub"

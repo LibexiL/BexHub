@@ -46,7 +46,7 @@ def primary_action(hub: Hub, app_id: str) -> tuple[str, str]:
     if st == INSTALLED:
         return "Play", "play"
     if st == NOT_INSTALLED:
-        return "Install", "primary"
+        return "Install", "install"
     if st == BUSY:
         return ("Cancel", "") if can_cancel(hub, app_id) else ("Working…", "")
     return "Unavailable", ""
@@ -180,7 +180,7 @@ class AppCard(QFrame):
                 self.bar.setRange(0, 0)
         elif st == UPDATE:
             self.status.setText(f"{inst.tag}  →  {latest.tag}")
-            self._badge("UPDATE", theme.ACCENT, "#3a2010")
+            self._badge("UPDATE", theme.ACCENT_TEXT, theme.ACCENT_SOFT)
         elif st == INSTALLED:
             self.status.setText(f"{inst.tag} installed")
         elif st == NOT_INSTALLED:
@@ -313,9 +313,9 @@ class DetailsPanel(QFrame):
         self.changelog.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.changelog.document().setDocumentMargin(0)
         self.changelog.document().setDefaultStyleSheet(
-            f"a {{ color: {theme.ACCENT}; }} code {{ background: {theme.CARD}; }}"
+            f"a {{ color: {theme.ACCENT_TEXT}; }} code {{ background: {theme.CARD}; }}"
         )
-        self.changelog.setStyleSheet("color: #c9ced8; font-size: 13px;")
+        self.changelog.setStyleSheet("color: #cfcdc7; font-size: 13px;")
         self.changelog.document().documentLayout().documentSizeChanged.connect(self._fit_changelog)
         lay.addWidget(self.changelog)
         lay.addStretch()
@@ -355,9 +355,9 @@ class DetailsPanel(QFrame):
         if app.category:
             self.chips.addWidget(chip(app.category, theme.MUTED, theme.CARD))
         if st == UPDATE:
-            self.chips.addWidget(chip("Update available", theme.ACCENT, "#3a2010"))
+            self.chips.addWidget(chip("Update available", theme.ACCENT_TEXT, theme.ACCENT_SOFT))
         elif inst:
-            self.chips.addWidget(chip("Installed", theme.GOOD, "#0f2d20"))
+            self.chips.addWidget(chip("Installed", theme.TEXT, "#2c2c30"))
         self.chips.addStretch()
 
         parts = []
@@ -433,7 +433,7 @@ class DetailsPanel(QFrame):
                 cf = QTextCharFormat()
                 cf.setFontPointSize(13 if level <= 2 else 10.5)
                 cf.setFontWeight(QFont.Bold)
-                cf.setForeground(QColor(theme.TEXT if level <= 2 else "#e3e6ec"))
+                cf.setForeground(QColor(theme.TEXT if level <= 2 else "#d8d6d0"))
                 cur.mergeCharFormat(cf)
                 if level <= 2:
                     first = False
@@ -459,6 +459,6 @@ class DetailsPanel(QFrame):
             m.addAction("Release page", lambda: QDesktopServices.openUrl(QUrl(rel.html_url)))
         if inst:
             m.addSeparator()
-            label = "Remove from ForgeHub" if inst.kind == "external" else "Uninstall…"
+            label = "Remove from BexHub" if inst.kind == "external" else "Uninstall…"
             m.addAction(label, lambda: self.uninstall_requested.emit(self.app_id))
         m.exec(self.more.mapToGlobal(self.more.rect().bottomLeft()))

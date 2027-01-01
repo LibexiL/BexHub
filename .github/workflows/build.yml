@@ -87,4 +87,4 @@ jobs:
         run: |
           NOTES="release-notes/${RELEASE_TAG}.md"
           if [ -f "$NOTES" ]; then NOTE_ARGS=(--notes-file "$NOTES"); else NOTE_ARGS=(--generate-notes); fi
-          gh release create "$RELEASE_TAG" "$ZIP" --title "ForgeHub $RELEASE_TAG" --target "$GITHUB_SHA" "${NOTE_ARGS[@]}"
+          gh release create "$RELEASE_TAG" "$ZIP" --title "BexHub $RELEASE_TAG" --target "$GITHUB_SHA" "${NOTE_ARGS[@]}"

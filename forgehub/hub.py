@@ -297,7 +297,7 @@ class Hub(QObject):
         if not rel or "__hub__" in self.jobs:
             return
         if not selfupdate.can_self_update():
-            self.error.emit("ForgeHub", "ForgeHub can only update itself when running as the installed Windows app.")
+            self.error.emit("BexHub", "BexHub can only update itself when running as the installed Windows app.")
             return
 
         def job(progress=None, cancelled=None):
@@ -314,7 +314,7 @@ class Hub(QObject):
         def fail(e):
             self.jobs.pop("__hub__", None)
             self.app_changed.emit("__hub__")
-            self.error.emit("ForgeHub update", str(e))
+            self.error.emit("BexHub update", str(e))
 
         w.signals.progress.connect(lambda *a: self.app_changed.emit("__hub__"))
         w.signals.finished.connect(done)

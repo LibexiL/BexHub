@@ -15,7 +15,7 @@ class SettingsDialog(QDialog):
     def __init__(self, settings: Settings, parent=None):
         super().__init__(parent)
         self.settings = settings
-        self.setWindowTitle("ForgeHub settings")
+        self.setWindowTitle("BexHub settings")
         self.setMinimumWidth(460)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(24, 22, 24, 20)
@@ -28,7 +28,7 @@ class SettingsDialog(QDialog):
             lay.addWidget(lab)
 
         section("STARTUP")
-        self.start_win = QCheckBox("Start ForgeHub when Windows starts")
+        self.start_win = QCheckBox("Start BexHub when Windows starts")
         self.start_win.setChecked(settings.start_with_windows)
         self.start_min = QCheckBox("Start minimized to the tray")
         self.start_min.setChecked(settings.start_minimized)
@@ -50,7 +50,7 @@ class SettingsDialog(QDialog):
         lay.addLayout(row)
         self.notify = QCheckBox("Show a notification when an app has an update")
         self.notify.setChecked(settings.notify_updates)
-        self.auto_hub = QCheckBox("Update ForgeHub itself automatically")
+        self.auto_hub = QCheckBox("Update BexHub itself automatically")
         self.auto_hub.setChecked(settings.auto_update_hub)
         self.pre = QCheckBox("Include pre-releases")
         self.pre.setChecked(settings.show_prereleases)
@@ -81,7 +81,7 @@ class SettingsDialog(QDialog):
 
         lay.addSpacing(12)
         bottom = QHBoxLayout()
-        ver = QLabel(f"ForgeHub {__version__}")
+        ver = QLabel(f"BexHub {__version__}")
         ver.setObjectName("faint")
         bottom.addWidget(ver)
         bottom.addStretch()

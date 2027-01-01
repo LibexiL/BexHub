@@ -25,7 +25,7 @@ def _server_name() -> str:
 
 
 def _already_running() -> bool:
-    """If ForgeHub is already open, ask it to show its window and return True."""
+    """If BexHub is already open, ask it to show its window and return True."""
     sock = QLocalSocket()
     sock.connectToServer(_server_name())
     if sock.waitForConnected(300):
@@ -68,7 +68,7 @@ def main(argv: list[str] | None = None) -> int:
 
     settings = Settings.load()
     if is_frozen():
-        try:  # keeps the startup entry pointing at wherever ForgeHub lives now
+        try:  # keeps the startup entry pointing at wherever BexHub lives now
             set_start_with_windows(settings.start_with_windows)
         except OSError:
             pass
@@ -86,7 +86,7 @@ def main(argv: list[str] | None = None) -> int:
     if not hidden:
         win.show()
     if args.updated:
-        QTimer.singleShot(1500, lambda: win.show_notification("ForgeHub updated", f"You're now on v{__version__}."))
+        QTimer.singleShot(1500, lambda: win.show_notification("BexHub updated", f"You're now on v{__version__}."))
     QTimer.singleShot(400, hub.check)
     return app.exec()
 

@@ -2,8 +2,8 @@
 
 Apps installed with a normal installer (Inno Setup, NSIS/electron-builder,
 Velopack, MSI) register themselves under Windows' "Apps & features" list in
-the registry, with their version and folder. ForgeHub reads that list, so it
-sees apps installed before ForgeHub existed, and stays right when an app
+the registry, with their version and folder. BexHub reads that list, so it
+sees apps installed before BexHub existed, and stays right when an app
 updates itself.
 """
 
@@ -73,7 +73,7 @@ def matches(app: AppEntry, entry: dict) -> bool:
     a version or "version".
     """
     display = entry.get("DisplayName", "").strip()
-    names = [app.registry] if app.registry else [app.name]
+    names = [app.registry or app.name, *app.formerly]
     for name in names:
         if display.lower() == name.lower():
             return True

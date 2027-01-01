@@ -1,7 +1,7 @@
 """The app list (apps.json).
 
-ForgeHub reads apps.json from the main branch of the ForgeHub repo, so adding
-an app to the hub only needs an edit to that file, not a new ForgeHub release.
+BexHub reads apps.json from the main branch of the BexHub repo, so adding
+an app to the hub only needs an edit to that file, not a new BexHub release.
 If GitHub can't be reached it falls back to the last copy it downloaded, then
 to the copy bundled with the build.
 """
@@ -34,10 +34,11 @@ class AppEntry:
     type: str = "auto"                                # auto | zip | exe | installer | msi
     exe: str = ""                                     # glob for the exe to launch, relative to the install folder
     installer_args: list[str] | None = None           # None = sensible default for the installer kind
-    accent: str = "#ff7a29"
+    accent: str = "#f03a2e"
     icon: str = ""                                    # optional image URL
     category: str = ""
     registry: str = ""                                # name in Apps & features, when it differs from `name`
+    formerly: list[str] = field(default_factory=list)  # earlier names, so older installs are still recognised
 
     @classmethod
     def from_dict(cls, d: dict) -> "AppEntry":
@@ -53,6 +54,9 @@ class AppEntry:
         app_type = str(d.get("type", "auto")).lower()
         if app_type not in VALID_TYPES:
             raise ValueError(f"bad type {app_type!r} for {app_id}")
+        formerly = d.get("formerly") or []
+        if isinstance(formerly, str):
+            formerly = [formerly]
         entry = cls(
             id=app_id,
             name=str(d.get("name") or app_id),
@@ -62,10 +66,11 @@ class AppEntry:
             asset=[str(a) for a in asset],
             type=app_type,
             exe=str(d.get("exe", "")),
-            accent=str(d.get("accent") or "#ff7a29"),
+            accent=str(d.get("accent") or "#f03a2e"),
             icon=str(d.get("icon", "")),
             category=str(d.get("category", "")),
             registry=str(d.get("registry", "")),
+            formerly=[str(n) for n in formerly],
         )
         if "installer_args" in d:
             entry.installer_args = [str(a) for a in d["installer_args"]]
@@ -75,7 +80,7 @@ class AppEntry:
 def parse(text: str) -> list[AppEntry]:
     data = json.loads(text)
     if not isinstance(data, dict) or int(data.get("schema", 0)) > SCHEMA:
-        raise ValueError("apps.json is from a newer ForgeHub; update ForgeHub to read it")
+        raise ValueError("apps.json is from a newer BexHub; update BexHub to read it")
     apps, seen = [], set()
     for raw in data.get("apps", []):
         if raw.get("hidden"):

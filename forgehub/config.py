@@ -12,7 +12,7 @@ from . import APP_NAME
 
 
 def data_dir() -> Path:
-    """Where ForgeHub keeps installed apps, caches and settings.
+    """Where BexHub keeps installed apps, caches and settings.
 
     Windows: %LOCALAPPDATA%\\ForgeHub. Elsewhere (development only): ~/.local/share/ForgeHub.
     FORGEHUB_HOME overrides both, which the tests use.
