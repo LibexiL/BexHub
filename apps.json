@@ -83,6 +83,28 @@
       "icon": "https://raw.githubusercontent.com/LibexiL/ForgeHub/main/assets/apps/themeforge.png?v=3"
     },
     {
+      "id": "stargazer",
+      "name": "StarGazer",
+      "formerly": "StarForge",
+      "repo": "LibexiL/StarGazer",
+      "category": "Sky",
+      "tagline": "ISS passes, auroras, meteor showers and launches",
+      "description": "A cozy sky-watching companion that tells you when the ISS flies over, when auroras and meteor showers are coming, and when the next rocket launches.",
+      "accent": "#8b7bff",
+      "asset": [
+        "StarGazer-Setup-*.exe",
+        "StarForge-Setup-*.exe"
+      ],
+      "installer_args": [
+        "/VERYSILENT",
+        "/SUPPRESSMSGBOXES",
+        "/NORESTART",
+        "/SP-",
+        "/CLOSEAPPLICATIONS"
+      ],
+      "icon": "https://raw.githubusercontent.com/LibexiL/ForgeHub/main/assets/apps/stargazer.png?v=3"
+    },
+    {
       "id": "circuitforge",
       "name": "CircuitForge",
       "hidden": true,
