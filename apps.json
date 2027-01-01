@@ -125,5 +125,29 @@
       ],
       "icon": "https://raw.githubusercontent.com/LibexiL/ForgeHub/main/assets/apps/circuitforge.png?v=2"
     }
+  ],
+  "discover": [
+    {
+      "id": "nexraddownloader",
+      "name": "NEXRAD Downloader",
+      "repo": "LibexiL/NexradDownloader",
+      "label": "Python app",
+      "category": "Weather",
+      "tagline": "Download NEXRAD Level II radar data straight from NOAA",
+      "description": "A small app with a simple window for downloading NEXRAD Level II radar files from NOAA's public archive, by site, date and hour range. It needs nothing else installed: no AWS tools or extra packages.",
+      "accent": "#4cc3ff",
+      "icon": "https://raw.githubusercontent.com/LibexiL/ForgeHub/main/assets/apps/nexraddownloader.png?v=1"
+    },
+    {
+      "id": "discordembedsender",
+      "name": "Discord Embed Sender",
+      "repo": "LibexiL/Discord-Embed-Sender",
+      "label": "Vencord plugin",
+      "category": "Discord",
+      "tagline": "Send custom embeds in any channel you can manage webhooks in",
+      "description": "A plugin for Vencord and similar Discord client mods. Type /embed in the chat bar to build a rich embed and send it through the channel's webhook. See the repo for how to install it.",
+      "accent": "#35d0b5",
+      "icon": "https://raw.githubusercontent.com/LibexiL/ForgeHub/main/assets/apps/discordembedsender.png?v=1"
+    }
   ]
 }

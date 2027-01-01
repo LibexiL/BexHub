@@ -57,6 +57,15 @@ def test_pick_asset_installer_and_patterns():
     assert pick_asset([A("thing-linux.zip"), A("x.apk")]) is None
 
 
+def test_manifest_discover_section():
+    apps, disc = manifest.parse_all(json.dumps({"schema": 1, "apps": [{"id": "a", "repo": "x/a"}],
+                                                 "discover": [{"id": "b", "repo": "x/b", "label": "Script"},
+                                                              {"id": "c", "repo": "x/c", "hidden": True}]}))
+    assert [a.id for a in apps] == ["a"] and [d.id for d in disc] == ["b"] and disc[0].label == "Script"
+    with pytest.raises(ValueError):
+        manifest.parse_all(json.dumps({"schema": 1, "apps": [{"id": "a", "repo": "x/a"}], "discover": [{"id": "a", "repo": "x/b"}]}))
+
+
 def test_manifest_parses_bundled():
     apps = manifest.parse(manifest.bundled_path().read_text())
     assert apps, "apps.json should list at least one app"

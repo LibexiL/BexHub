@@ -18,6 +18,7 @@ from .manifest import AppEntry
 from .workers import Worker, start
 
 NOT_INSTALLED, INSTALLED, UPDATE, BUSY, UNAVAILABLE = "not_installed", "installed", "update", "busy", "unavailable"
+DISCOVER = "discover"  # not an installable program: shown in the Discover tab with a link
 
 
 @dataclass
@@ -43,6 +44,7 @@ class Hub(QObject):
         self.gh = GitHub(settings.github_token)
         self.state = State()
         self.apps: list[AppEntry] = []
+        self.discover: list[AppEntry] = []
         self.releases: dict[str, list[Release]] = {}
         self.errors: dict[str, str] = {}
         self.jobs: dict[str, Job] = {}
@@ -56,11 +58,11 @@ class Hub(QObject):
 
         # Show what we know right away (cached/bundled list), then check online.
         try:
-            self.apps, self.manifest_source = manifest.load(None)
+            self.apps, self.discover, self.manifest_source = manifest.load(None)
         except Exception as e:
             self.last_error = str(e)
         self.rescan()
-        for app in self.apps:  # icons downloaded on an earlier run show right away
+        for app in [*self.apps, *self.discover]:  # icons downloaded on an earlier run show right away
             if app.icon and self._icon_path(app).exists():
                 self.icons[app.id] = str(self._icon_path(app))
 
@@ -70,7 +72,23 @@ class Hub(QObject):
 
     # -- queries ------------------------------------------------------------
     def app(self, app_id: str) -> AppEntry | None:
-        return next((a for a in self.apps if a.id == app_id), None)
+        return next((a for a in [*self.apps, *self.discover] if a.id == app_id), None)
+
+    def is_discover(self, app_id: str) -> bool:
+        return any(a.id == app_id for a in self.discover)
+
+    def get_url(self, app_id: str) -> str:
+        """Where a Discover item's "Get it" goes: its link, else its latest release if that has
+        files, else the repo (whose README explains how to use it)."""
+        app = self.app(app_id)
+        if not app:
+            return ""
+        if app.link:
+            return app.link
+        rel = self.latest(app_id)
+        if rel and rel.assets and rel.html_url:
+            return rel.html_url
+        return f"https://github.com/{app.repo}"
 
     def installed(self, app_id: str) -> Installed | None:
         managed, system = self.state.get(app_id), self.system.get(app_id)
@@ -92,6 +110,8 @@ class Hub(QObject):
         return rels[0] if rels else None
 
     def status(self, app_id: str) -> str:
+        if self.is_discover(app_id):
+            return DISCOVER
         if app_id in self.jobs:
             return BUSY
         inst, latest = self.installed(app_id), self.latest(app_id)
@@ -122,11 +142,11 @@ class Hub(QObject):
     def _check_blocking(self, prereleases: bool) -> dict:
         out: dict = {"releases": {}, "errors": {}, "icons": {}}
         try:
-            out["apps"], out["source"] = manifest.load(self.gh)
+            out["apps"], out["discover"], out["source"] = manifest.load(self.gh)
         except Exception as e:
-            out["apps"], out["source"] = self.apps, self.manifest_source
+            out["apps"], out["discover"], out["source"] = self.apps, self.discover, self.manifest_source
             out["error"] = f"Couldn't load the app list: {e}"
-        for app in out["apps"]:
+        for app in [*out["apps"], *out["discover"]]:
             try:
                 out["releases"][app.id] = self.gh.releases(app.repo, prereleases)
             except Exception as e:
@@ -168,6 +188,7 @@ class Hub(QObject):
         self.checking = False
         if "apps" in out:
             self.apps = out["apps"]
+            self.discover = out.get("discover", [])
             self.manifest_source = out.get("source", "")
             self.releases.update(out["releases"])
             self.errors = out["errors"]

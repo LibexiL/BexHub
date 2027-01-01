@@ -11,7 +11,7 @@ from PySide6.QtCore import QUrl
 from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QMenu, QProgressBar, QPushButton, QScrollArea,
                                QSizePolicy, QTextBrowser, QVBoxLayout, QWidget)
 
-from ..hub import BUSY, INSTALLED, NOT_INSTALLED, UNAVAILABLE, UPDATE, Hub
+from ..hub import BUSY, DISCOVER, INSTALLED, NOT_INSTALLED, UNAVAILABLE, UPDATE, Hub
 from . import theme
 
 
@@ -41,6 +41,8 @@ def chip(text: str, fg: str, bg: str) -> QLabel:
 def primary_action(hub: Hub, app_id: str) -> tuple[str, str]:
     """(button text, object name) for an app's main button."""
     st = hub.status(app_id)
+    if st == DISCOVER:
+        return "Get it", "install"
     if st == UPDATE:
         return "Update", "primary"
     if st == INSTALLED:
@@ -59,7 +61,9 @@ def can_cancel(hub: Hub, app_id: str) -> bool:
 
 def run_primary(hub: Hub, app_id: str) -> None:
     st = hub.status(app_id)
-    if st in (UPDATE, NOT_INSTALLED):
+    if st == DISCOVER:
+        QDesktopServices.openUrl(QUrl(hub.get_url(app_id)))
+    elif st in (UPDATE, NOT_INSTALLED):
         hub.install(app_id)
     elif st == INSTALLED:
         hub.launch(app_id)
@@ -156,7 +160,8 @@ class AppCard(QFrame):
         if not app:
             return
         self.name.setText(app.name)
-        self.cat.setText(app.category.upper() if app.category else app.repo)
+        kind = app.label or app.category
+        self.cat.setText(kind.upper() if kind else app.repo)
         self.tagline.setText(app.tagline or app.description)
         self.icon.setPixmap(theme.app_icon(app.name, app.accent, 48, self.hub.icons.get(app.id)))
 
@@ -169,7 +174,9 @@ class AppCard(QFrame):
         self.badge.clear()
         self.badge.setStyleSheet("")
 
-        if st == BUSY:
+        if st == DISCOVER:
+            self.status.setText(f"{latest.tag} · {fmt_date(latest.published_at)}" if latest else "On GitHub")
+        elif st == BUSY:
             job = self.hub.jobs[app.id]
             pct = f" {int(job.done * 100 / job.total)}%" if job.total else "…"
             self.status.setText(f"{job.stage}{pct}")
@@ -352,6 +359,8 @@ class DetailsPanel(QFrame):
                 w.deleteLater()
         st = self.hub.status(app.id)
         inst, latest = self.hub.installed(app.id), self.hub.latest(app.id)
+        if app.label:
+            self.chips.addWidget(chip(app.label, theme.TEXT, "#2c2c30"))
         if app.category:
             self.chips.addWidget(chip(app.category, theme.MUTED, theme.CARD))
         if st == UPDATE:
@@ -370,7 +379,10 @@ class DetailsPanel(QFrame):
         self.versions.setVisible(bool(parts))
 
         text, name = primary_action(self.hub, app.id)
-        if st == UPDATE:
+        if st == DISCOVER:
+            url = self.hub.get_url(app.id)
+            text = f"Download {latest.tag}" if latest and url == latest.html_url else "Get it on GitHub"
+        elif st == UPDATE:
             text = f"Update to {latest.tag}"
         elif st == NOT_INSTALLED:
             text = f"Install {latest.tag}"
@@ -389,7 +401,7 @@ class DetailsPanel(QFrame):
             else:
                 self.bar.setRange(0, 0)
 
-        err = self.hub.errors.get(app.id, "")
+        err = "" if st == DISCOVER else self.hub.errors.get(app.id, "")
         if st == UNAVAILABLE and not err:
             err = f"{app.repo} has no published releases yet."
         self.error.setText(err)
@@ -444,7 +456,9 @@ class DetailsPanel(QFrame):
             return
         app, inst = self.hub.app(self.app_id), self.hub.installed(self.app_id)
         m = QMenu(self)
-        if inst:
+        if self.hub.is_discover(self.app_id):
+            pass
+        elif inst:
             from ..installer import open_folder
             m.addAction("Open install folder", lambda: open_folder(inst.path))
             if self.hub.status(self.app_id) == UPDATE:

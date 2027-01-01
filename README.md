@@ -7,6 +7,7 @@
 BexHub keeps the apps in one library. It installs each one from its GitHub Releases, checks for updates in the background, shows the release notes, and launches the apps for you.
 
 ## Features
+- **Discover tab** for projects that aren't Windows programs, like scripts and plugins
 - **Install, update, uninstall** any app in one click, or **Update all** at once
 - **Sees apps you already have**: reads Windows' Apps & features list, so apps installed before BexHub (or that updated themselves) show up with the right version. Portable copies can be added with **••• → Locate it**
 - **Uses each app's own installer** (Inno Setup, NSIS, Velopack or MSI) silently, so apps keep their usual folder, shortcuts and built-in updater. Apps that only ship a zip or portable exe are installed into BexHub's folder instead
@@ -59,6 +60,24 @@ Add an entry to [`apps.json`](apps.json) and push to `main`. Everyone's BexHub p
 Attach a Windows build to each GitHub release. An installer that registers the app in Apps & features (Inno Setup, NSIS, Velopack or MSI) works best. A zip of the app folder (named with `win`, e.g. `RadarForge-v2.1.0-win64.zip`) or a single portable `.exe` work too. Linux, macOS and Android files in the same release are ignored.
 
 Tags should be versions like `v1.2.0` so BexHub can tell which is newer.
+
+## Discover tab
+Projects that aren't installable Windows programs (scripts, plugins, tools) go in a `discover` list next to `apps` in `apps.json`. BexHub shows them in the **Discover** tab with their description, release notes and a **Get it** button.
+
+```json
+"discover": [
+  {
+    "id": "discordembedsender",
+    "name": "Discord Embed Sender",
+    "repo": "LibexiL/Discord-Embed-Sender",
+    "label": "Vencord plugin",
+    "category": "Discord",
+    "tagline": "Send custom embeds in any channel you can manage webhooks in"
+  }
+]
+```
+
+**Get it** opens the latest release if it has files attached, otherwise the repo page. Set `link` to send it somewhere else. `label` says what the project is; `hidden`, `icon`, `accent` and `description` work as they do for apps.
 
 ## Releasing BexHub
 1. Bump `__version__` in `forgehub/__init__.py`.

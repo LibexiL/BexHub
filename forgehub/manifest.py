@@ -39,6 +39,8 @@ class AppEntry:
     category: str = ""
     registry: str = ""                                # name in Apps & features, when it differs from `name`
     formerly: list[str] = field(default_factory=list)  # earlier names, so older installs are still recognised
+    label: str = ""                                   # Discover items: what it is, e.g. "Vencord plugin"
+    link: str = ""                                    # Discover items: where "Get it" goes (default: the repo or its release)
 
     @classmethod
     def from_dict(cls, d: dict) -> "AppEntry":
@@ -71,26 +73,38 @@ class AppEntry:
             category=str(d.get("category", "")),
             registry=str(d.get("registry", "")),
             formerly=[str(n) for n in formerly],
+            label=str(d.get("label", "")),
+            link=str(d.get("link", "")),
         )
         if "installer_args" in d:
             entry.installer_args = [str(a) for a in d["installer_args"]]
         return entry
 
 
-def parse(text: str) -> list[AppEntry]:
+def parse_all(text: str) -> tuple[list[AppEntry], list[AppEntry]]:
+    """(apps, discover). "discover" lists projects that aren't installable Windows programs
+    (scripts, plugins, tools); BexHub shows them in the Discover tab with a link to get them."""
     data = json.loads(text)
     if not isinstance(data, dict) or int(data.get("schema", 0)) > SCHEMA:
         raise ValueError("apps.json is from a newer BexHub; update BexHub to read it")
-    apps, seen = [], set()
-    for raw in data.get("apps", []):
-        if raw.get("hidden"):
-            continue
-        entry = AppEntry.from_dict(raw)
-        if entry.id in seen:
-            raise ValueError(f"duplicate app id {entry.id}")
-        seen.add(entry.id)
-        apps.append(entry)
-    return apps
+    seen: set[str] = set()
+    out: list[list[AppEntry]] = []
+    for key in ("apps", "discover"):
+        items = []
+        for raw in data.get(key, []):
+            if raw.get("hidden"):
+                continue
+            entry = AppEntry.from_dict(raw)
+            if entry.id in seen:
+                raise ValueError(f"duplicate id {entry.id}")
+            seen.add(entry.id)
+            items.append(entry)
+        out.append(items)
+    return out[0], out[1]
+
+
+def parse(text: str) -> list[AppEntry]:
+    return parse_all(text)[0]
 
 
 def bundled_path() -> Path:
@@ -98,20 +112,20 @@ def bundled_path() -> Path:
     return base / "apps.json"
 
 
-def load(github=None) -> tuple[list[AppEntry], str]:
-    """Return (apps, source) where source is 'online', 'cached' or 'bundled'."""
+def load(github=None) -> tuple[list[AppEntry], list[AppEntry], str]:
+    """Return (apps, discover, source) where source is 'online', 'cached' or 'bundled'."""
     cached = cache_dir() / "apps.json"
     if github is not None:
         try:
             text = github.fetch_text(MANIFEST_URL)
-            apps = parse(text)
+            apps, discover = parse_all(text)
             write_json(cached, json.loads(text))
-            return apps, "online"
+            return apps, discover, "online"
         except Exception:
             pass
     if cached.exists():
         try:
-            return parse(json.dumps(read_json(cached, {}))), "cached"
+            return (*parse_all(json.dumps(read_json(cached, {}))), "cached")
         except ValueError:
             pass
-    return parse(bundled_path().read_text(encoding="utf-8")), "bundled"
+    return (*parse_all(bundled_path().read_text(encoding="utf-8")), "bundled")

@@ -37,6 +37,7 @@ def test_main_window_states(qapp, tmp_path):
     hub.apps = [AppEntry(id=f"app{i}", name=f"Test App {i}", repo=f"LibexiL/App{i}", tagline="Tagline", category="Tools")
                 for i in range(5)]
     hub.system = {}
+    hub.discover = [AppEntry(id="plugin1", name="Some Plugin", repo="LibexiL/Plugin", label="Vencord plugin")]
 
     def rel(tag):
         return Release(tag, tag, "## Added\n- Thing\n\n## Fixed\n- Other", "2026-12-10T15:00:00Z", False, "",
@@ -69,6 +70,13 @@ def test_main_window_states(qapp, tmp_path):
         win.select(app_id)
         qapp.processEvents()
     assert win.tabs["updates"].text().startswith("Updates  1")
+    from forgehub.hub import DISCOVER
+    assert hub.status("plugin1") == DISCOVER and hub.get_url("plugin1") == "https://github.com/LibexiL/Plugin"
+    win.set_filter("discover")
+    qapp.processEvents()
+    assert [c.app_id for c in win.grid.cards] == ["plugin1"] and win.selected == "plugin1"
+    assert win.details.primary.text() == "Get it on GitHub"
+    win.set_filter("all")
     win.on_hub_update(rel("v9.9.9"))
     win.update_footer()
 

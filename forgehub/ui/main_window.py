@@ -204,7 +204,7 @@ class MainWindow(QMainWindow):
         h.setContentsMargins(28, 14, 28, 8)
         self.tab_group = QButtonGroup(self)
         self.tabs: dict[str, QPushButton] = {}
-        for key in ("all", "installed", "updates"):
+        for key in ("all", "installed", "updates", "discover"):
             b = QPushButton()
             b.setObjectName("tab")
             b.setCheckable(True)
@@ -252,7 +252,7 @@ class MainWindow(QMainWindow):
 
     # -- state --------------------------------------------------------------
     def rebuild(self) -> None:
-        ids = [a.id for a in self.hub.apps]
+        ids = [a.id for a in [*self.hub.apps, *self.hub.discover]]
         for app_id in list(self.cards):
             if app_id not in ids:
                 self.cards.pop(app_id).deleteLater()
@@ -265,6 +265,10 @@ class MainWindow(QMainWindow):
                 self.cards[app_id].refresh()
         if self.selected not in ids:
             self.selected = ids[0] if ids else None
+        self.tabs["discover"].setVisible(bool(self.hub.discover))
+        if self.filter == "discover" and not self.hub.discover:
+            self.filter = "all"
+            self.tabs["all"].setChecked(True)
         self.apply_filter()
         self.select(self.selected, rerender=True)
         self.update_counts()
@@ -276,6 +280,7 @@ class MainWindow(QMainWindow):
         self.tabs["all"].setText(f"All apps  {len(self.hub.apps)}")
         self.tabs["installed"].setText(f"Installed  {installed}")
         self.tabs["updates"].setText(f"Updates  {updates}" if updates else "Updates")
+        self.tabs["discover"].setText(f"Discover  {len(self.hub.discover)}")
         self.update_all_btn.setVisible(updates > 1)
         self.update_all_btn.setText(f"Update all ({updates})")
         if self.tray:
@@ -287,22 +292,27 @@ class MainWindow(QMainWindow):
         self.filter = key
         self.tabs[key].setChecked(True)
         self.apply_filter()
+        # Keep the details panel on something from this tab.
+        shown = [c.app_id for c in self.grid.cards]
+        if shown and self.selected not in shown:
+            self.select(shown[0])
 
     def apply_filter(self) -> None:
         q = self.search.text().strip().lower()
         shown = []
-        for app in self.hub.apps:
+        for app in (self.hub.discover if self.filter == "discover" else self.hub.apps):
             st = self.hub.status(app.id)
             if self.filter == "installed" and not self.hub.installed(app.id):
                 continue
             if self.filter == "updates" and st != UPDATE and not (st == BUSY and self.hub.installed(app.id)):
                 continue
-            hay = f"{app.name} {app.tagline} {app.category} {app.description}".lower()
+            hay = f"{app.name} {app.tagline} {app.category} {app.label} {app.description}".lower()
             if q and q not in hay:
                 continue
             shown.append(self.cards[app.id])
         empty = {"installed": "Nothing installed yet. Pick an app from All apps to get started.",
-                 "updates": "Everything is up to date."}.get(self.filter, "No apps match your search.")
+                 "updates": "Everything is up to date.",
+                 "discover": "Nothing to discover yet."}.get(self.filter, "No apps match your search.")
         if not self.hub.apps:
             empty = "Loading the app list…"
         self.grid.set_cards(shown, empty if not q else "No apps match your search.")
