@@ -44,7 +44,8 @@ def test_main_window_states(qapp, tmp_path):
                        [Asset("App-win64.zip", "https://example.invalid/a.zip", 1)])
 
     ids = [a.id for a in hub.apps]
-    hub.releases = {ids[0]: [rel("v1.1.0"), rel("v1.0.0")], ids[1]: [rel("v2.0.0")], ids[2]: [rel("v0.3.0")], ids[3]: [rel("v1.0")]}
+    html_rel = Release("v3.0.0", "Three", "", "2026-12-31T22:00:00Z", False, "", [], body_html="<h2>Big</h2><ul><li>Item</li></ul>")
+    hub.releases = {ids[0]: [rel("v1.1.0"), rel("v1.0.0")], ids[1]: [rel("v2.0.0")], ids[2]: [rel("v0.3.0")], ids[3]: [rel("v1.0")], "plugin1": [html_rel]}
     for app_id, tag in ((ids[0], "v1.0.0"), (ids[1], "v2.0.0")):
         path = tmp_path / app_id
         path.mkdir()

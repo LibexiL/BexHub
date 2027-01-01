@@ -58,8 +58,8 @@ class SettingsDialog(QDialog):
             lay.addWidget(w)
 
         section("GITHUB TOKEN (OPTIONAL)")
-        hint = QLabel("GitHub allows 60 checks an hour without a token, which is plenty for normal use. "
-                      "A read-only token raises the limit to 5,000.")
+        hint = QLabel("Not needed: BexHub reads GitHub's public release pages, which have no hourly limit. "
+                      "With a read-only token it uses GitHub's API instead, which also checks each download's checksum.")
         hint.setObjectName("muted")
         hint.setWordWrap(True)
         lay.addWidget(hint)

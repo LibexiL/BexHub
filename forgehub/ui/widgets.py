@@ -421,10 +421,24 @@ class DetailsPanel(QFrame):
             if r.prerelease:
                 tags.append("pre-release")
             meta = fmt_date(r.published_at) + (" · " + " · ".join(tags) if tags else "")
-            body = r.body.strip() or "_No release notes._"
-            body = re.sub(r"^#{1,2} ", "### ", body, flags=re.M)  # keep notes' headings below the release title
-            chunks.append(f"## {title}\n\n*{meta}*\n\n{body}\n")
-        self.changelog.setMarkdown("\n\n".join(chunks))
+            chunks.append((title, meta, r))
+        doc = self.changelog.document()
+        doc.clear()
+        cur = QTextCursor(doc)
+        for i, (title, meta, r) in enumerate(chunks):
+            if i:
+                cur.insertBlock()
+            cur.insertMarkdown(f"## {title}\n\n*{meta}*\n")
+            cur.insertBlock()
+            if r.body.strip():
+                body = re.sub(r"^#{1,2} ", "### ", r.body.strip(), flags=re.M)  # keep notes' headings below the title
+                cur.insertMarkdown(body)
+            elif r.body_html:
+                # HTML from GitHub's release feed: demote h1/h2 the same way
+                html = re.sub(r"<(/?)h[12]\b", r"<\1h3", r.body_html, flags=re.I)
+                cur.insertHtml(html)
+            else:
+                cur.insertMarkdown("_No release notes._")
         self._style_changelog()
 
     def _style_changelog(self) -> None:

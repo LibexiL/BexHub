@@ -8,6 +8,9 @@ limit, so routine checks are nearly free.
 from __future__ import annotations
 
 import hashlib
+import re
+import xml.etree.ElementTree as ET
+from urllib.parse import quote, unquote
 import threading
 import time
 from dataclasses import dataclass, field
@@ -20,6 +23,45 @@ from . import __version__
 from .config import cache_dir, read_json, write_json
 
 API = "https://api.github.com"
+WEB = "https://github.com"
+ATOM = "{http://www.w3.org/2005/Atom}"
+
+
+def parse_feed(xml_text: str) -> list[Release]:
+    """Releases from a repo's releases.atom feed (newest first)."""
+    root = ET.fromstring(xml_text)
+    out = []
+    for entry in root.findall(f"{ATOM}entry"):
+        link = entry.find(f"{ATOM}link")
+        href = link.get("href", "") if link is not None else ""
+        if "/releases/tag/" in href:
+            tag = unquote(href.rsplit("/releases/tag/", 1)[1])
+        else:  # fall back to the entry id: tag:github.com,2008:Repository/123/v1.0.0
+            tag = (entry.findtext(f"{ATOM}id") or "").rsplit("/", 1)[-1]
+        if not tag:
+            continue
+        title = (entry.findtext(f"{ATOM}title") or tag).strip()
+        html = entry.findtext(f"{ATOM}content") or ""
+        if re.fullmatch(r"\s*(<p>)?\s*No content\.?\s*(</p>)?\s*", html, re.I):
+            html = ""
+        out.append(Release(tag=tag, name=title, body="", published_at=entry.findtext(f"{ATOM}updated") or "",
+                           prerelease=looks_like_prerelease(tag), html_url=href, assets=[], body_html=html.strip()))
+    return out
+
+
+def parse_expanded_assets(page: str, repo: str, tag: str) -> list[Asset]:
+    """File names from a release's asset list page (github.com/OWNER/REPO/releases/expanded_assets/TAG)."""
+    names, seen = [], set()
+    for m in re.finditer(r'href="(/[^"]+?/releases/download/[^"/]+/([^"/]+))"', page):
+        name = unquote(m.group(2))
+        if name not in seen:
+            seen.add(name)
+            names.append(name)
+    return [Asset(n, f"{WEB}/{repo}/releases/download/{quote(tag, safe='')}/{quote(n)}", 0) for n in names]
+
+
+def looks_like_prerelease(tag: str) -> bool:
+    return bool(re.search(r"(alpha|beta|[-._]rc\d*|[-._]pre|preview|nightly|dev)", tag, re.I))
 
 
 class GitHubError(Exception):
@@ -55,6 +97,7 @@ class Release:
     prerelease: bool
     html_url: str
     assets: list[Asset] = field(default_factory=list)
+    body_html: str = ""  # release notes as HTML (from the release feed) when there's no markdown body
 
     @classmethod
     def from_api(cls, r: dict) -> "Release":
@@ -89,15 +132,30 @@ class GitHub:
         else:
             self.session.headers.pop("Authorization", None)
 
+    @property
+    def has_token(self) -> bool:
+        return "Authorization" in self.session.headers
+
     # -- cached GET ---------------------------------------------------------
     def get_json(self, url: str, timeout: float = 15):
+        return self._get(url, timeout, web=False)
+
+    def get_text(self, url: str, timeout: float = 15) -> str:
+        """A github.com web page or feed (not the API, so not counted in the API's hourly limit)."""
+        return self._get(url, timeout, web=True)
+
+    def _get(self, url: str, timeout: float, web: bool):
         with self._lock:
             cached = self._cache.get(url)
         headers = {}
         if cached and cached.get("etag"):
             headers["If-None-Match"] = cached["etag"]
         try:
-            resp = self.session.get(url, headers=headers, timeout=timeout)
+            if web:
+                headers["User-Agent"] = self.session.headers["User-Agent"]
+                resp = requests.get(url, headers=headers, timeout=timeout)
+            else:
+                resp = self.session.get(url, headers=headers, timeout=timeout)
         except requests.RequestException as e:
             if cached:
                 return cached["data"]
@@ -116,7 +174,7 @@ class GitHub:
                 return cached["data"]
             raise GitHubError(f"GitHub answered {resp.status_code} for {url}")
 
-        data = resp.json()
+        data = resp.text if web else resp.json()
         etag = resp.headers.get("ETag")
         if etag:
             with self._lock:
@@ -125,6 +183,31 @@ class GitHub:
         return data
 
     def releases(self, repo: str, include_prereleases: bool = False, limit: int = 10) -> list[Release]:
+        """Recent releases, newest first.
+
+        Without a token, BexHub reads the repo's public release feed and asset list on github.com.
+        Those aren't part of the API, so they don't use up the 60 requests an hour GitHub allows
+        each internet connection without a token (which other apps on the PC share). With a token,
+        or if the feed can't be read, it uses the API, which also gives file checksums.
+        """
+        if not self.has_token:
+            try:
+                return self._releases_from_feed(repo, include_prereleases, limit)
+            except Exception:
+                pass
+        return self._releases_from_api(repo, include_prereleases, limit)
+
+    def _releases_from_feed(self, repo: str, include_prereleases: bool, limit: int) -> list[Release]:
+        rels = parse_feed(self.get_text(f"{WEB}/{repo}/releases.atom"))
+        if not include_prereleases:
+            rels = [r for r in rels if not looks_like_prerelease(r.tag)]
+        rels = rels[:limit]
+        if rels:  # only the newest release gets installed, so only it needs its file list
+            page = self.get_text(f"{WEB}/{repo}/releases/expanded_assets/{quote(rels[0].tag, safe='')}")
+            rels[0].assets = parse_expanded_assets(page, repo, rels[0].tag)
+        return rels
+
+    def _releases_from_api(self, repo: str, include_prereleases: bool, limit: int) -> list[Release]:
         data = self.get_json(f"{API}/repos/{repo}/releases?per_page={limit}")
         out = [Release.from_api(r) for r in data if not r.get("draft")]
         if not include_prereleases:
